@@ -57,3 +57,19 @@ jobs:
           ./install_apt.sh --auto
           echo "Installation done. Testing uninstallation..."
           ./uninstall_apt.sh --auto
+
+  # JOB 3: GNOME Setup Check
+  # Verifies that extensions and themes can still be downloaded for each GNOME version.
+  gnome-dry-run:
+    name: GNOME Setup Dry Run (GNOME ${{ matrix.gnome }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        gnome: [ 42, 46, 50 ] # Ubuntu 22.04, 24.04, 26.04
+    steps:
+      - name: Checkout repository code
+        uses: actions/checkout@v3
+
+      - name: Run dry run
+        run: GNOME_MAJOR=${{ matrix.gnome }} ./install_gnome.sh --dry-run
