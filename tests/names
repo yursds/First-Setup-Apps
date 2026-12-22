@@ -1,0 +1,27 @@
+#!/bin/bash
+# Check that every application of apt_apps.txt exists in at least one supported Ubuntu version
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+found="$(mktemp -d)"
+trap 'rm -rf "$found"' EXIT
+
+pids=()
+for version in 22.04 24.04 26.04; do
+    # shellcheck disable=SC2016
+    docker run --rm -v "$ROOT:/repo:ro" "ubuntu:$version" bash -c '
+        apt-get update -qq > /dev/null
+        ROOT=/repo
+        source /repo/lib/common.sh
+        mapfile -t apps < <(read_list "$APPS_LIST" | cut -f 1)
+        available_apps "${apps[@]}"' > "$found/$version" & pids+=($!)
+done
+for pid in "${pids[@]}"; do wait "$pid"; done
+
+status=0
+while IFS= read -r app; do
+    grep -qxF "$app" "$found"/* || { echo "Not found in any version: $app"; status=1; }
+done < <(sed -nE 's/^ +([^: ]+):.*/\1/p' "$ROOT/apt_apps.txt")
+[[ $status -ne 0 ]] || echo "All the applications exist"
+exit "$status"

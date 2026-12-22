@@ -57,6 +57,10 @@ jobs:
           echo "Installation done. Testing uninstallation..."
           ./first-setup remove --dry-run
 
+      - name: Check application names
+        # A name is wrong only if no supported Ubuntu version has it
+        run: tests/names
+
   # JOB 3: GNOME Setup Check
   # Verifies that extensions and themes can still be downloaded for each GNOME version.
   gnome-dry-run:
