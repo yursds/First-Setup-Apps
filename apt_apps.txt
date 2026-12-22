@@ -2,14 +2,15 @@
     htop: Interactive process viewer (simple)
     btop: Interactive process viewer (CPU, RAM, Disk, Network)
     nvtop: Interactive process viewer (support NVIDIA GPU)
-    neofetch: System information tool
+    fastfetch: System information tool (replaces neofetch, removed from Ubuntu repositories)
     terminator: Terminal emulator
     timeshift: System restore tool [OPTIONAL]
     rclone: Tool to synchronize a Linux directory with cloud storage services
 
 # Media and Editing
     vlc: Media player
-    cheese: Simple application for webcam [OPTIONAL]
+    gnome-snapshot: Simple application for webcam (replaces cheese, removed from Ubuntu repositories) [OPTIONAL]
+    guvcview: Webcam viewer with resolution/FPS/format controls, useful to test USB cameras [OPTIONAL]
     gimp: Image editor [OPTIONAL]
     kdenlive: Video editor [OPTIONAL]
 

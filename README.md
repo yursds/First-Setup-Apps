@@ -28,13 +28,14 @@ The script provides an option to install **All Apps** or **Specific Apps** using
    - **htop**: Interactive process viewer (simple)
    - **btop**: Interactive process viewer (CPU, RAM, Disk, Network)
    - **nvtop**: Interactive process viewer (support NVIDIA GPU)
-   - **neofetch**: System information tool 
+   - **fastfetch**: System information tool (replaces `neofetch`, no longer available in Ubuntu repositories)
    - **terminator**: Terminal emulator 
    - **timeshift**: System restore tool [OPTIONAL]
    - **rclone**: Tool to synchronize a Linux directory with cloud storage services [[link]](https://copilot.microsoft.com/chats/Q8tYhyV1BQHUBjo9DWgQU)
 - Media and Editing
    - **vlc**: Media player 
-   - **cheese**: Simple application for webcam [OPTIONAL]
+   - **gnome-snapshot**: Simple application for webcam (replaces `cheese`, no longer available in Ubuntu repositories) [OPTIONAL]
+   - **guvcview**: Webcam viewer with resolution/FPS/format controls, useful to test USB cameras [OPTIONAL]
    - **gimp**: Image editor [OPTIONAL]
    - **kdenlive**: Video editor [OPTIONAL]
 - PDF Tools 
