@@ -10,6 +10,7 @@
    - [Clone of repository](#clone-of-repository) 
    - [Installation](#installation) 
    - [Uninstallation](#uninstallation) 
+- [GNOME Desktop Setup](#gnome-desktop-setup)
 - [Additional Recommended Apps and Steps](#additional-recommended-apps-and-steps)
 - [Additional Recommended Repositories](#additional-recommended-repositories)
 
@@ -96,6 +97,35 @@ Run in the terminal from the main folder `First_Setup_Apps`:
    ```bash
    ./uninstall_apt.sh
    ```
+
+## GNOME Desktop Setup
+
+`install_gnome.sh` reproduces my GNOME desktop on another computer: extensions, their settings and themes. It does not need `sudo`, unless a basic tool such as `dconf-cli` is missing.
+
+```bash
+./install_gnome.sh --dry-run   # check what is available, change nothing
+./install_gnome.sh             # install, then log out and back in
+./install_gnome.sh --restore   # put back the previous settings
+```
+
+Each extension is downloaded from [extensions.gnome.org](https://extensions.gnome.org) in the version that matches your GNOME; the ones that do not support it are skipped. The previous settings are saved in `~/.local/state/first-setup-gnome` before any change.
+
+| File | Content |
+|---|---|
+| `gnome/extensions.txt` | Extensions to install |
+| `gnome/settings.ini` | Settings of the extensions and desktop theme |
+| `gnome/burn-my-windows.conf` | Window effects |
+
+Themes: [Sweet](https://github.com/EliverLara/Sweet) for the shell and [candy-icons](https://github.com/EliverLara/candy-icons) for the icons. Use `--no-themes` to skip them, for example if the top bar looks wrong on a very recent GNOME.
+
+To update the repository after changing the settings on your computer:
+
+```bash
+./save_gnome.sh
+git diff gnome/
+```
+
+New extensions must be added by hand to `gnome/extensions.txt` and, to save their settings, as an empty `[section]` in `gnome/settings.ini`.
 
 ## Additional Recommended Apps and Steps
 For a faster first setup, the following packages are not included in the installation list.
