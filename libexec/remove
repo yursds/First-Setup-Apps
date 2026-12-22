@@ -1,0 +1,112 @@
+#!/bin/bash
+# Remove applications listed in apt_apps.txt
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=../lib/common.sh disable=SC1091
+source "$ROOT/lib/common.sh"
+
+usage() {
+    cat <<'EOF'
+Usage: ./first-setup remove [--dry-run] [app...]
+
+  (no apps)   Choose the applications in a window
+  app...      Remove only these applications, without windows
+  --dry-run   Check all the applications (or the ones given), remove nothing
+              (--auto and --ci do the same)
+EOF
+}
+
+DRY_RUN=false
+apps=()
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run | --auto | --ci) DRY_RUN=true ;;
+        --help | -h) usage; exit 0 ;;
+        -*) usage; fail "Unknown option: $arg" ;;
+        *) apps+=("$arg") ;;
+    esac
+done
+
+# Every package that would be removed together with the given ones
+removed_packages() {
+    LC_ALL=C apt-get remove --dry-run "$@" 2> /dev/null | awk '/^Remv/ { print $2 }'
+}
+
+choose_apps() {
+    local id text rows='' selected extra message
+    while IFS=$'\t' read -r id text _; do
+        ! is_app_installed "$id" || rows+="$id"$'\t0\t1\t'"$id"$'\t'"${text% \[OPTIONAL\]}"$'\n'
+    done < <(read_list "$APPS_LIST")
+    if [[ -z $rows ]]; then
+        ui_message "Remove applications" "None of the applications in the list was installed with apt."
+        exit 0
+    fi
+
+    while true; do
+        selected="$(ui_choose "Remove applications" \
+            "Nothing is removed before you confirm." \
+            <<< "${rows%$'\n'}")" || exit 0
+        rows="$(keep_ticks "$rows" "$selected")"
+        mapfile -t apps <<< "$selected"
+
+        message=''
+        for id in "${apps[@]}"; do message+="  $id"$'\n'; done
+        extra="$(removed_packages "${apps[@]}" | grep -vxF "$selected" || true)"
+        if [[ -n $extra ]]; then
+            message+=$'\n'"WARNING, these packages will be removed too:"$'\n\n'
+            message+="  ${extra//$'\n'/$'\n'  }"$'\n'
+        fi
+        message+=$'\n'"Your files are kept."
+        ui_confirm "Remove" "$message" "Remove" && return
+    done
+}
+
+GUI=false
+if [[ ${#apps[@]} -eq 0 ]]; then
+    if [[ $DRY_RUN == true ]]; then
+        mapfile -t apps < <(read_list "$APPS_LIST" | cut -f 1)
+    elif has_gui; then
+        GUI=true
+        choose_apps
+    else
+        usage
+        fail "No graphical session found: write the applications to remove."
+    fi
+fi
+
+if [[ $DRY_RUN == true ]]; then
+    warn "Dry run: nothing will be removed."
+else
+    ask_password || fail "Password not accepted."
+    [[ $GUI == false ]] || progress_start "Removing applications"
+fi
+
+removed=() absent=() failed=()
+for i in "${!apps[@]}"; do
+    app="${apps[$i]}"
+    if ! is_app_installed "$app"; then
+        absent+=("$app")
+        continue
+    fi
+    progress $((i * 95 / ${#apps[@]} + 4)) "Removing $app ($((i + 1)) of ${#apps[@]})"
+    if [[ $DRY_RUN == true ]]; then
+        apt-get remove --dry-run -y "$app" > /dev/null 2>&1 && ok=true || ok=false
+    else
+        info "Removing $app..."
+        sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y "$app" && ok=true || ok=false
+    fi
+    if [[ $ok == true ]]; then removed+=("$app"); else failed+=("$app"); fi
+done
+progress_end
+
+report=''
+label='Removed'
+[[ $DRY_RUN == false ]] || label='Can be removed'
+[[ ${#removed[@]} -eq 0 ]] || report+="$label: ${removed[*]}"$'\n'
+[[ ${#absent[@]} -eq 0 ]] || report+="Not installed: ${absent[*]}"$'\n'
+[[ ${#failed[@]} -eq 0 ]] || report+="NOT removed: ${failed[*]}"$'\n'"The reason is in the terminal."$'\n'
+echo -e "\n$report"
+[[ $GUI == false ]] || ui_message "Result" "$report"
+[[ ${#failed[@]} -eq 0 ]]

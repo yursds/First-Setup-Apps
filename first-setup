@@ -1,0 +1,34 @@
+#!/bin/bash
+# Set up a new Ubuntu computer: applications and GNOME desktop
+
+set -euo pipefail
+
+# Follow links, so that this file can also be linked from ~/.local/bin
+ROOT="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+
+usage() {
+    cat <<'EOF'
+Usage: ./first-setup [command] [options]
+
+  (no command)   Open the menu with windows
+  apps           Install applications
+  remove         Remove applications
+  gnome          Set up the GNOME desktop: extensions, themes and settings
+  undo           Put back the GNOME settings you had before the last setup
+  save           Save the GNOME settings of this computer into this repository
+
+Add --help after a command to see its options, for example: ./first-setup apps --help
+EOF
+}
+
+command="${1:-menu}"
+[[ $# -eq 0 ]] || shift
+case "$command" in
+    menu | apps | remove | gnome | save) exec "$ROOT/libexec/$command" "$@" ;;
+    undo)
+        [[ ${1:-} != -* ]] || { echo "Usage: ./first-setup undo [backup file]"; exit 0; }
+        exec "$ROOT/libexec/gnome" --restore "$@"
+        ;;
+    help | --help | -h) usage ;;
+    *) usage >&2; echo -e "\nUnknown command: $command" >&2; exit 1 ;;
+esac

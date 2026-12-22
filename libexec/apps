@@ -1,0 +1,172 @@
+#!/bin/bash
+# Install the applications listed in apt_apps.txt
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=../lib/common.sh disable=SC1091
+source "$ROOT/lib/common.sh"
+
+usage() {
+    cat <<'EOF'
+Usage: ./first-setup apps [--dry-run] [--yes] [app...]
+
+  (no apps)   Choose the applications in a window
+  app...      Install only these applications, without windows
+  --yes       Do not ask for confirmation in the terminal
+  --dry-run   Check all the applications (or the ones given), install nothing
+              (--auto and --ci do the same)
+EOF
+}
+
+DRY_RUN=false
+YES=false
+apps=()
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run | --auto | --ci) DRY_RUN=true ;;
+        --yes | -y) YES=true ;;
+        --help | -h) usage; exit 0 ;;
+        -*) usage; fail "Unknown option: $arg" ;;
+        *) apps+=("$arg") ;;
+    esac
+done
+
+declare -A description
+order=()
+while IFS=$'\t' read -r id text _; do
+    order+=("$id")
+    description[$id]="$text"
+done < <(read_list "$APPS_LIST")
+
+# Total download size of the given apps, including what they need
+download_size() {
+    LC_ALL=C apt-get install --print-uris -y "$@" 2> /dev/null \
+        | awk '/^\x27/ { total += $3 } END { if (total < 1000000) print "less than 1 MB"; else printf "about %.0f MB", total / 1000000 }'
+}
+
+# What is going to be installed, including the packages that apt adds
+summary() {
+    local extra
+    extra="$(LC_ALL=C apt-get install --dry-run "${apps[@]}" 2> /dev/null | awk '/^Inst/ { print $2 }' \
+        | grep -vxF "$(printf '%s\n' "${apps[@]}")" || true)"
+    echo "Download: $(download_size "${apps[@]}")"
+    [[ -z $extra ]] || echo "Extra packages they need: $(wc -l <<< "$extra") (listed below)"
+    echo
+    printf '  %s\n' "${apps[@]}"
+    if [[ -n $extra ]]; then
+        echo
+        echo "Extra packages:"
+        # shellcheck disable=SC2001
+        sed 's/^/  /' <<< "$extra"
+    fi
+}
+
+# Fill "apps" with the choice made in the window
+choose_apps() {
+    local id tick enabled state rows='' selected text present available
+    present="$(present_apps "${order[@]}")"
+    available="$(available_apps "${order[@]}")"
+    for id in "${order[@]}"; do
+        tick=0 enabled=0 state=""
+        if grep -qxF "$id" <<< "$present"; then
+            state="Installed"
+        elif ! grep -qxF "$id" <<< "$available"; then
+            state="Unavailable"
+        else
+            enabled=1
+            # Optional and advanced apps start unticked
+            [[ ${description[$id]} == *'['*']' ]] || tick=1
+        fi
+        rows+="$id"$'\t'"$tick"$'\t'"$enabled"$'\t'"$id"$'\t'"${description[$id]% \[OPTIONAL\]}"$'\t'"$state"$'\n'
+    done
+
+    while true; do
+        selected="$(ui_choose "Install applications" \
+            "Nothing is installed before you confirm." \
+            <<< "${rows%$'\n'}")" || exit 0
+        rows="$(keep_ticks "$rows" "$selected")"
+        mapfile -t apps <<< "$selected"
+
+        progress_start "Checking"
+        progress 50 "Checking the packages..."
+        text="$(summary)"
+        progress_end
+        ui_confirm "Install" "$text" "Install" && return
+    done
+}
+
+GUI=false
+if [[ ${#apps[@]} -eq 0 ]]; then
+    if [[ $DRY_RUN == true ]]; then
+        apps=("${order[@]}")
+    elif has_gui; then
+        GUI=true
+        choose_apps
+    else
+        usage
+        fail "No graphical session found: write the applications to install."
+    fi
+fi
+
+installed=() present=() missing=() failed=()
+
+# Leave out what is already here, also when it does not come from apt
+here="$(present_apps "${apps[@]}")"
+todo=()
+for app in "${apps[@]}"; do
+    if grep -qxF "$app" <<< "$here"; then present+=("$app"); else todo+=("$app"); fi
+done
+apps=("${todo[@]}")
+
+# Not every Ubuntu version has all the applications of the list
+if [[ $DRY_RUN == true && ${#apps[@]} -gt 0 ]]; then
+    available="$(available_apps "${apps[@]}")"
+    todo=()
+    for app in "${apps[@]}"; do
+        if grep -qxF "$app" <<< "$available" || [[ -z ${description[$app]:-} ]]; then
+            todo+=("$app")
+        else
+            missing+=("$app")
+        fi
+    done
+    apps=("${todo[@]}")
+fi
+
+if [[ $DRY_RUN == true ]]; then
+    warn "Dry run: nothing will be installed."
+elif [[ ${#apps[@]} -gt 0 ]]; then
+    if [[ $GUI == false && $YES == false ]]; then
+        summary
+        read -r -p "Continue? [y/N] " answer || answer=''
+        [[ $answer == [yY]* ]] || fail "Nothing was installed."
+    fi
+    ask_password || fail "Password not accepted."
+    [[ $GUI == false ]] || progress_start "Installing applications"
+    progress 1 "Updating the list of available software..."
+    sudo apt-get update || warn "Update failed, using the current list."
+fi
+
+for i in "${!apps[@]}"; do
+    app="${apps[$i]}"
+    progress $((i * 95 / ${#apps[@]} + 4)) "Installing $app ($((i + 1)) of ${#apps[@]}): ${description[$app]:-}"
+    if [[ $DRY_RUN == true ]]; then
+        apt-get install --dry-run -y "$app" > /dev/null 2>&1 && ok=true || ok=false
+    else
+        info "Installing $app..."
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$app" && ok=true || ok=false
+    fi
+    if [[ $ok == true ]]; then installed+=("$app"); else failed+=("$app"); fi
+done
+progress_end
+
+report=''
+label='Installed'
+[[ $DRY_RUN == false ]] || label='Can be installed'
+[[ ${#installed[@]} -eq 0 ]] || report+="$label: ${installed[*]}"$'\n'
+[[ ${#present[@]} -eq 0 ]] || report+="Already installed: ${present[*]}"$'\n'
+[[ ${#missing[@]} -eq 0 ]] || report+="Not available on this Ubuntu: ${missing[*]}"$'\n'
+[[ ${#failed[@]} -eq 0 ]] || report+="NOT installed: ${failed[*]}"$'\n'"The reason is in the terminal."$'\n'
+echo -e "\n$report"
+[[ $GUI == false ]] || ui_message "Result" "$report"
+[[ ${#failed[@]} -eq 0 ]]

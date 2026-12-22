@@ -1,16 +1,17 @@
-# From extensions.gnome.org (format -> uuid: description)
-    dash-to-dock@micxgx.gmail.com: Bottom dock with autohide
-    Vitals@CoreCoding.com: Temperatures and system load in the top bar
-    caffeine@patapon.info: Keep the screen awake
-    clipboard-history@alexsaveau.dev: Clipboard manager
-    color-picker@tuberry: Pick a color from the screen
-    burn-my-windows@schneegans.github.com: Window open and close effects
-    transparent-window-moving@noobsai.github.com: Transparent windows while moving
-    sound-output-device-chooser@kgshank.net: Audio device menu (GNOME 42 or older, built in since 43)
+# Desktop
+    dash-to-dock@micxgx.gmail.com: Dash to Dock - Dock at the bottom that hides when not used | https://extensions.gnome.org/extension/307/dash-to-dock/
+    burn-my-windows@schneegans.github.com: Burn My Windows - Animated effects when windows open and close | https://extensions.gnome.org/extension/4679/burn-my-windows/
+    transparent-window-moving@noobsai.github.com: Transparent Window Moving - Windows become transparent while you move them | https://extensions.gnome.org/extension/1446/transparent-window-moving/
+    user-theme@gnome-shell-extensions.gcampax.github.com: User Themes - Allows custom themes for the top bar and menus | https://extensions.gnome.org/extension/19/user-themes/
 
-# Official GNOME extensions
-    user-theme@gnome-shell-extensions.gcampax.github.com: Load shell themes from ~/.themes
-    apps-menu@gnome-shell-extensions.gcampax.github.com: Applications menu
-    auto-move-windows@gnome-shell-extensions.gcampax.github.com: Open apps on a chosen workspace
-    launch-new-instance@gnome-shell-extensions.gcampax.github.com: Always open a new window
-    native-window-placement@gnome-shell-extensions.gcampax.github.com: Natural layout in the overview
+# Tools
+    Vitals@CoreCoding.com: Vitals - Temperatures in the top bar | https://extensions.gnome.org/extension/1460/vitals/
+    caffeine@patapon.info: Caffeine - Button that stops the screen from turning off | https://extensions.gnome.org/extension/517/caffeine/
+    clipboard-history@alexsaveau.dev: Clipboard History - Keeps the last things you copied, passwords included | https://extensions.gnome.org/extension/4839/clipboard-history/
+    color-picker@tuberry: Color Picker - Reads the color of any point of the screen | https://extensions.gnome.org/extension/3396/color-picker/
+
+# Behavior
+    apps-menu@gnome-shell-extensions.gcampax.github.com: Applications Menu - Menu with the applications by category | https://extensions.gnome.org/extension/6/applications-menu/
+    auto-move-windows@gnome-shell-extensions.gcampax.github.com: Auto Move Windows - Opens the apps you choose on a fixed workspace | https://extensions.gnome.org/extension/16/auto-move-windows/
+    launch-new-instance@gnome-shell-extensions.gcampax.github.com: Launch New Instance - A click on an icon always opens a new window | https://extensions.gnome.org/extension/600/launch-new-instance/
+    native-window-placement@gnome-shell-extensions.gcampax.github.com: Native Window Placement - More natural window layout in the overview | https://extensions.gnome.org/extension/18/native-window-placement/

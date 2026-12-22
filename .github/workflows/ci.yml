@@ -36,7 +36,7 @@ jobs:
 
       - name: Make script executable
         # Ensure the script has execution permissions
-        run: chmod +x *.sh
+        run: chmod +x first-setup libexec/*
 
       - name: Verify configuration file
         # Check if the list of apps exists before running
@@ -50,13 +50,12 @@ jobs:
         # Update package lists to prevent 404 errors during installation
         run: sudo apt-get update
 
-      - name: Run Script in Auto Mode
-        # Execute the script with the --auto flag to skip Zenity GUI
-        # REPLACE 'YOUR_SCRIPT_NAME.sh' WITH YOUR ACTUAL FILENAME
+      - name: Run Script in Dry Run Mode
+        # Execute the script with --dry-run: no windows, nothing is installed
         run: |
-          ./install_apt.sh --auto
+          ./first-setup apps --dry-run
           echo "Installation done. Testing uninstallation..."
-          ./uninstall_apt.sh --auto
+          ./first-setup remove --dry-run
 
   # JOB 3: GNOME Setup Check
   # Verifies that extensions and themes can still be downloaded for each GNOME version.
@@ -72,4 +71,4 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Run dry run
-        run: GNOME_MAJOR=${{ matrix.gnome }} ./install_gnome.sh --dry-run
+        run: GNOME_MAJOR=${{ matrix.gnome }} ./first-setup gnome --dry-run

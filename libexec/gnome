@@ -4,30 +4,36 @@
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=gnome/common.sh disable=SC1091
-source "$ROOT/gnome/common.sh"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=../lib/common.sh disable=SC1091
+source "$ROOT/lib/common.sh"
 
-LIST="$ROOT/gnome/extensions.txt"
 EGO='https://extensions.gnome.org'
 USER_EXT="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions"
 SYSTEM_EXT='/usr/share/gnome-shell/extensions'
-BACKUP_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/first-setup-gnome"
 
 # Sweet follows the latest GNOME: older shells use the last version known to work
 SWEET_OLD_REF='76991f09a6778aab9fb515e3525a28c8aeb9ee33'
 SWEET_OLD_MAX=47
+SWEET_DIR="$HOME/.themes/Sweet-master"
+ICONS_DIR="$HOME/.icons/candy-icons"
+USER_THEME='user-theme@gnome-shell-extensions.gcampax.github.com'
 
 DRY_RUN=false
+ALL=false
 THEMES=true
+GUI=false
 
 usage() {
     cat <<'EOF'
-Usage: ./install_gnome.sh [option]
+Usage: ./first-setup gnome [option]
 
+  (no option)       Choose extensions and themes in a window
+  --all             Install everything, without windows
+  --no-themes       With --all, skip the Sweet shell theme and the candy-icons icons
   --dry-run         Check that everything is available, change nothing
-  --no-themes       Skip the Sweet shell theme and the candy-icons icons
-  --restore [FILE]  Put back the settings saved before the last run (or in FILE)
+  --restore [FILE]  Put back the settings saved before the last run (or in FILE),
+                    same as ./first-setup undo
   --help            Show this message
 EOF
 }
@@ -61,17 +67,37 @@ install_dependencies() {
     if [[ $DRY_RUN == true ]]; then
         warn "Missing packages: ${missing[*]}"
     else
-        info "Installing ${missing[*]}..."
-        sudo apt-get install -y "${missing[@]}"
+        install_tools "${missing[@]}" || fail "Nothing was changed."
     fi
 }
 
 # Print the version tag of extension $1 for this GNOME version, nothing if unsupported
 find_version() {
-    wget -qO- --timeout=20 --tries=2 "$EGO/extension-info/?uuid=$1" | python3 -c '
+    { wget -qO- --timeout=15 "$EGO/extension-info/?uuid=$1" \
+        || { sleep 2; wget -qO- --timeout=15 "$EGO/extension-info/?uuid=$1"; }; } | python3 -c '
 import json, sys
 versions = json.load(sys.stdin)["shell_version_map"]
 print(versions.get(sys.argv[1], {}).get("pk", ""))' "$SHELL_MAJOR"
+}
+
+# Look up all the given extensions, a few at a time
+lookup_versions() {
+    local uuid pids=()
+    for uuid in "$@"; do
+        { find_version "$uuid" > "$TMP/$uuid.tag" || rm -f "$TMP/$uuid.tag"; } 2> /dev/null &
+        pids+=($!)
+        # Wait only for these jobs: a plain "wait" would also wait for the progress window
+        if [[ ${#pids[@]} -eq 4 ]]; then
+            wait "${pids[@]}" || true
+            pids=()
+        fi
+    done
+    [[ ${#pids[@]} -eq 0 ]] || wait "${pids[@]}" || true
+}
+
+cached_version() {
+    [[ -f $TMP/$1.tag ]] || find_version "$1" > "$TMP/$1.tag" || { rm -f "$TMP/$1.tag"; return 1; }
+    cat "$TMP/$1.tag"
 }
 
 # True if extension $1 is already there and supports this GNOME version
@@ -98,7 +124,7 @@ install_extension() {
         available+=("$uuid")
         return
     fi
-    if ! tag="$(find_version "$uuid")"; then
+    if ! tag="$(cached_version "$uuid")"; then
         echo -e "${RED}$uuid: not found on extensions.gnome.org${NC}"
         failed+=("$uuid")
         return
@@ -165,10 +191,18 @@ apply_settings() {
     # Dash to Dock replaces Ubuntu Dock: running both causes conflicts
     [[ " $uuids " != *' dash-to-dock@micxgx.gmail.com '* ]] || ubuntu_dock='ubuntu-dock@ubuntu.com'
 
-    ini_to_tsv "$SETTINGS" > "$wanted"
-    if [[ $THEMES == false ]]; then
-        sed -i -e '/\/icon-theme\t/d' -e '/\/user-theme\/name\t/d' "$wanted"
-    fi
+    local value section
+    while IFS=$'\t' read -r key value; do
+        section="${key%/*}"
+        case "$key" in
+            */interface/icon-theme) [[ $ICONS == true ]] || continue ;;
+            */user-theme/name) [[ $SWEET == true ]] || continue ;;
+            */interface/* | */extensions/ding/*) [[ $LOOK == true ]] || continue ;;
+            # The section has the name of the extension: vitals -> Vitals@CoreCoding.com
+            *) [[ " ${uuids,,} " == *" ${section##*/}@"* ]] || continue ;;
+        esac
+        printf '%s\t%s\n' "$key" "$value"
+    done < <(ini_to_tsv "$SETTINGS") > "$wanted"
     {
         printf '%s\t%s\n' /org/gnome/shell/enabled-extensions \
             "$(edit_list /org/gnome/shell/enabled-extensions "$uuids" "$ubuntu_dock")"
@@ -204,8 +238,85 @@ install_bmw_profile() {
     fi
 }
 
+# Fill "uuids", SWEET, ICONS and LOOK with the choice made in the window
+choose() {
+    local id text name what state enabled tick rows='' selected message item
+    progress_start "Checking the extensions"
+    progress 30 "Checking which extensions support GNOME $SHELL_MAJOR..."
+    lookup_versions "${uuids[@]}"
+    progress_end
+    compgen -G "$TMP/*.tag" > /dev/null \
+        || fail_gui "extensions.gnome.org does not answer. Check the internet connection and try again."
+
+    while IFS=$'\t' read -r id text _; do
+        name="${text%% - *}" what="${text#* - }" state="" enabled=1
+        if is_installed "$id"; then
+            state="Installed"
+        elif [[ ! -f $TMP/$id.tag ]]; then
+            state="No answer" enabled=0
+        elif [[ -z $(< "$TMP/$id.tag") ]]; then
+            state="Unavailable" enabled=0
+        fi
+        title[$id]="$name: $what"
+        rows+="$id"$'\t'"$enabled"$'\t'"$enabled"$'\t'"$name"$'\t'"$what"$'\t'"$state"$'\n'
+    done < <(read_list "$EXTENSIONS_LIST")
+
+    title[look]="Dark look: Dark mode with green accents, desktop icons at the bottom right"
+    title[icons]="candy-icons: Colorful icons for the applications"
+    title[sweet]="Sweet: Colorful theme for the top bar and menus"
+    for id in look icons sweet; do
+        # The themes are a matter of taste: they start unticked
+        text="${title[$id]}" state="" tick=0
+        case "$id" in
+            look) tick=1 ;;
+            icons) [[ ! -e $ICONS_DIR ]] || state="Installed" ;;
+            sweet) [[ ! -e $SWEET_DIR ]] || state="Installed" ;;
+        esac
+        rows+="$id"$'\t'"$tick"$'\t1\t'"${text%%: *}"$'\t'"${text#*: }"$'\t'"$state"$'\n'
+    done
+
+    while true; do
+        selected="$(ui_choose "Set up the GNOME desktop" \
+            "Nothing changes before you confirm." \
+            <<< "${rows%$'\n'}")" || exit 0
+        rows="$(keep_ticks "$rows" "$selected")"
+
+        uuids=() SWEET=false ICONS=false LOOK=false
+        while read -r item; do
+            case "$item" in
+                sweet) SWEET=true ;;
+                icons) ICONS=true ;;
+                look) LOOK=true ;;
+                *) uuids+=("$item") ;;
+            esac
+        done <<< "$selected"
+        # The Sweet theme works only with the User Themes extension
+        if [[ $SWEET == true && " ${uuids[*]} " != *" $USER_THEME "* ]]; then
+            uuids+=("$USER_THEME")
+        fi
+
+        message=''
+        for item in "${uuids[@]}"; do
+            name="${title[$item]:-User Themes (needed by Sweet)}"
+            message+="  ${name%%: *}"$'\n'
+        done
+        for item in look icons sweet; do
+            grep -qx "$item" <<< "$selected" && message+="  ${title[$item]%%: *}"$'\n'
+        done
+        message+=$'\n'"Downloaded from extensions.gnome.org and github.com/EliverLara, only for your user."
+        message+=$'\n'"Your current settings are saved: you can undo from the menu."
+        ui_confirm "Set up the GNOME desktop" "$message" "Install" && return
+    done
+}
+
+fail_gui() {
+    [[ $GUI == false ]] || ui_message "Something went wrong" "$1"
+    fail "$1"
+}
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --all) ALL=true ;;
         --dry-run) DRY_RUN=true ;;
         --no-themes) THEMES=false ;;
         --restore) restore "${2:-}"; exit 0 ;;
@@ -217,40 +328,65 @@ done
 
 [[ $EUID -ne 0 ]] || fail "Run this script as your user, not with sudo."
 
-# GNOME_MAJOR lets you check another version: GNOME_MAJOR=50 ./install_gnome.sh --dry-run
+# GNOME_MAJOR lets you check another version: GNOME_MAJOR=50 ./first-setup gnome --dry-run
 SHELL_MAJOR="${GNOME_MAJOR:-$(gnome-shell --version 2> /dev/null | grep -oE '[0-9]+' | head -n 1 || true)}"
 [[ -n $SHELL_MAJOR ]] || fail "GNOME Shell not found."
 info "GNOME $SHELL_MAJOR"
+
+if [[ $ALL == false && $DRY_RUN == false ]]; then
+    has_gui || { usage; fail "No graphical session found: use --all to install everything."; }
+    GUI=true
+fi
 
 install_dependencies
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 available=() skipped=() failed=()
+declare -A title
+SWEET=$THEMES ICONS=$THEMES LOOK=true
+mapfile -t uuids < <(read_list "$EXTENSIONS_LIST" | cut -f 1)
+if [[ $GUI == true ]]; then
+    choose
+    progress_start "Setting up the GNOME desktop"
+fi
 
 echo -e "\nExtensions"
-mapfile -t uuids < <(grep -vE '^\s*(#|$)' "$LIST" | cut -d ':' -f 1 | xargs -n 1)
-for uuid in "${uuids[@]}"; do install_extension "$uuid"; done
+[[ $GUI == true ]] || lookup_versions "${uuids[@]}"
+for i in "${!uuids[@]}"; do
+    progress $((i * 60 / ${#uuids[@]} + 2)) "Installing ${title[${uuids[$i]}]:-${uuids[$i]}}"
+    install_extension "${uuids[$i]}"
+done
 
-if [[ $THEMES == true ]]; then
-    echo -e "\nThemes"
+echo -e "\nThemes"
+if [[ $SWEET == true ]]; then
+    progress 65 "Installing the Sweet theme..."
     sweet_ref=master
     [[ $SHELL_MAJOR -gt $SWEET_OLD_MAX ]] || sweet_ref="$SWEET_OLD_REF"
-    install_theme EliverLara/Sweet "$sweet_ref" "$HOME/.themes/Sweet-master"
-    install_theme EliverLara/candy-icons master "$HOME/.icons/candy-icons"
+    install_theme EliverLara/Sweet "$sweet_ref" "$SWEET_DIR"
+fi
+if [[ $ICONS == true ]]; then
+    progress 80 "Installing the candy-icons icons..."
+    install_theme EliverLara/candy-icons master "$ICONS_DIR"
 fi
 
 if [[ $DRY_RUN == false ]]; then
     echo -e "\nSettings"
-    install_bmw_profile
+    progress 95 "Applying the settings..."
+    [[ " ${available[*]} " != *' burn-my-windows@'* ]] || install_bmw_profile
     apply_settings
 fi
+progress_end
 
-echo
-[[ ${#skipped[@]} -eq 0 ]] || warn "Skipped, not compatible: ${skipped[*]}"
-[[ ${#failed[@]} -eq 0 ]] || fail "Failed: ${failed[*]}"
+report=''
+[[ ${#available[@]} -eq 0 ]] || report+="Extensions ready: ${#available[@]}"$'\n'
+[[ ${#skipped[@]} -eq 0 ]] || report+="Skipped, not compatible with GNOME $SHELL_MAJOR: ${skipped[*]}"$'\n'
+[[ ${#failed[@]} -eq 0 ]] || report+="FAILED: ${failed[*]}"$'\n'"Check the internet connection and run the setup again."$'\n'
 if [[ $DRY_RUN == true ]]; then
-    info "Dry run completed, nothing was changed."
+    report+="Dry run: nothing was changed."
 else
-    info "Done. Log out and back in to load the extensions."
+    report+=$'\n'"Now log out and back in to see the new desktop."
 fi
+echo -e "\n$report"
+[[ $GUI == false ]] || ui_message "Result" "$report"
+[[ ${#failed[@]} -eq 0 ]]

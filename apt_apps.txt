@@ -1,31 +1,34 @@
 # System Tools
-    htop: Interactive process viewer (simple)
-    btop: Interactive process viewer (CPU, RAM, Disk, Network)
-    nvtop: Interactive process viewer (support NVIDIA GPU)
-    fastfetch: System information tool (replaces neofetch, removed from Ubuntu repositories)
-    terminator: Terminal emulator
-    timeshift: System restore tool [OPTIONAL]
-    rclone: Tool to synchronize a Linux directory with cloud storage services
+    htop: Shows running programs, CPU and memory in the terminal | https://htop.dev
+    btop: Like htop with graphs, also for disk and network | https://github.com/aristocratos/btop
+    nvtop: Shows how much the graphics card is used | https://github.com/Syllo/nvtop
+    fastfetch: Prints a summary of your system in the terminal | https://github.com/fastfetch-cli/fastfetch
+    neofetch: Like fastfetch, for Ubuntu 22.04 and 24.04 | https://github.com/dylanaraps/neofetch
+    terminator: Terminal that can be split into several panels | https://gnome-terminator.org
+    timeshift: Snapshots of the system, to go back if something breaks [OPTIONAL] | https://github.com/linuxmint/timeshift
+    rclone: Syncs folders with Google Drive, OneDrive and other clouds | https://rclone.org
 
 # Media and Editing
-    vlc: Media player
-    gnome-snapshot: Simple application for webcam (replaces cheese, removed from Ubuntu repositories) [OPTIONAL]
-    guvcview: Webcam viewer with resolution/FPS/format controls, useful to test USB cameras [OPTIONAL]
-    gimp: Image editor [OPTIONAL]
-    kdenlive: Video editor [OPTIONAL]
+    vlc: Plays almost any video and audio file | https://www.videolan.org/vlc/
+    gnome-snapshot: Takes photos and videos with the webcam [OPTIONAL] | https://gitlab.gnome.org/GNOME/snapshot
+    cheese: Like gnome-snapshot, for Ubuntu 22.04 and 24.04 [OPTIONAL] | https://gitlab.gnome.org/GNOME/cheese
+    guvcview: Shows the webcam with resolution and frame rate controls, useful to test USB cameras [OPTIONAL] | https://guvcview.sourceforge.net
+    gimp: Edits photos and images, similar to Photoshop [OPTIONAL] | https://www.gimp.org
+    kdenlive: Edits videos [OPTIONAL] | https://kdenlive.org
 
 # PDF Tools
-    krop: PDF cropping tool [OPTIONAL]
-    pdfarranger: PDF file manipulation [OPTIONAL]
+    krop: Crops the margins of PDF pages [OPTIONAL] | https://arminstraub.com/software/krop
+    pdfarranger: Merges, splits, rotates and reorders PDF pages [OPTIONAL] | https://github.com/pdfarranger/pdfarranger
 
 # GNOME Extensions
-    gnome-shell-extensions: Collection of shell extensions for GNOME
-    gnome-shell-extension-manager: Manage GNOME Shell extensions
-    gnome-tweaks: Tweak tool for GNOME
+    gnome-shell-extensions: Official set of extensions for the GNOME desktop | https://gitlab.gnome.org/GNOME/gnome-shell-extensions
+    gnome-shell-extension-manager: Finds, installs and configures extensions | https://github.com/mjakeman/extension-manager
+    gnome-tweaks: More desktop options: fonts, themes, startup apps | https://gitlab.gnome.org/GNOME/gnome-tweaks
 
 # Development Tools
-    tree: Tool to see directory structure of a path
-    dconf-editor: Viewer and editor of applications internal settings [ADVANCED]
+    tree: Prints the content of a folder as a tree | https://gitlab.com/OldManProgrammer/unix-tree
+    gh: Works with GitHub from the terminal: login, repositories, pull requests | https://cli.github.com
+    dconf-editor: Edits hidden settings, a wrong value can break the desktop [ADVANCED] | https://gitlab.gnome.org/GNOME/dconf-editor
 
 # Extra
-    oneko: Try it! [OPTIONAL]
+    oneko: A cat that chases your mouse pointer [OPTIONAL] | http://www.daidouji.com/oneko/
