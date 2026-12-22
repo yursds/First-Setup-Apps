@@ -1,162 +1,113 @@
-# Applications for Fast Setup on Ubuntu
+<h1 align="center">
+  <img src="docs/title.svg" alt="First Setup: your Ubuntu, ready in a few clicks" width="760">
+</h1>
 
-[![Bash Script CI](https://github.com/yursds/First-Setup-Apps/actions/workflows/ci.yml/badge.svg)](https://github.com/yursds/First-Setup-Apps/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://github.com/yursds/First-Setup-Apps/actions/workflows/ci.yml"><img src="https://github.com/yursds/First-Setup-Apps/actions/workflows/ci.yml/badge.svg" alt="Bash Script CI"></a>
+  <img src="https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04%20%7C%2026.04-e95420?logo=ubuntu&logoColor=white" alt="Ubuntu 22.04, 24.04 and 26.04">
+</p>
 
-## Table of Contents 
-- [Overview](#overview) 
-   - [List of apps](#list-of-apps) 
-- [Prerequisites](#prerequisites) 
-- [Usage](#usage) 
-   - [Clone of repository](#clone-of-repository) 
-   - [Installation](#installation) 
-   - [Uninstallation](#uninstallation) 
-- [GNOME Desktop Setup](#gnome-desktop-setup)
-- [Additional Recommended Apps and Steps](#additional-recommended-apps-and-steps)
-- [Additional Recommended Repositories](#additional-recommended-repositories)
+<p align="center">
+  Useful applications and a ready-made GNOME desktop, in one small menu.<br>
+  <b>You see what everything does, and nothing changes before you confirm.</b>
+</p>
 
-## Overview
+<p align="center">
+  <img src="docs/demo.gif" alt="Choosing applications and setting up the GNOME desktop from the menu" width="760">
+</p>
 
-This script helps in installing various applications on Ubuntu using the `apt` package manager.  
-The list of apps is in `apt_apps.txt`.  
-The script provides an option to install **All Apps** or **Specific Apps** using a graphical interface with `zenity`.
+## Quick start
 
-**NOTE**: After installation you can remove the folder `First-Setup-Apps`.
+```bash
+sudo apt install git
+git clone https://github.com/yursds/First-Setup-Apps.git
+cd First-Setup-Apps
+./first-setup
+```
 
-### List of apps
+Choose what to do, tick what you want, read the summary and confirm. If your password is needed, it is asked in the terminal.
 
-- System Tools 
-   - **htop**: Interactive process viewer (simple)
-   - **btop**: Interactive process viewer (CPU, RAM, Disk, Network)
-   - **nvtop**: Interactive process viewer (support NVIDIA GPU)
-   - **fastfetch**: System information tool (replaces `neofetch`, no longer available in Ubuntu repositories)
-   - **terminator**: Terminal emulator 
-   - **timeshift**: System restore tool [OPTIONAL]
-   - **rclone**: Tool to synchronize a Linux directory with cloud storage services [[link]](https://copilot.microsoft.com/chats/Q8tYhyV1BQHUBjo9DWgQU)
+## Applications
+
+The recommended ones are already ticked, the ones marked `[OPTIONAL]` or `[ADVANCED]` are not. The summary also shows the extra packages that `apt` needs.
+
+<details>
+<summary><b>Show the 23 applications</b></summary>
+
+- System Tools
+   - [**htop**](https://htop.dev): Shows running programs, CPU and memory in the terminal
+   - [**btop**](https://github.com/aristocratos/btop): Like htop with graphs, also for disk and network
+   - [**nvtop**](https://github.com/Syllo/nvtop): Shows how much the graphics card is used
+   - [**fastfetch**](https://github.com/fastfetch-cli/fastfetch): Prints a summary of your system in the terminal
+   - [**neofetch**](https://github.com/dylanaraps/neofetch): Like fastfetch, for Ubuntu 22.04 and 24.04
+   - [**terminator**](https://gnome-terminator.org): Terminal that can be split into several panels
+   - [**timeshift**](https://github.com/linuxmint/timeshift): Snapshots of the system, to go back if something breaks [OPTIONAL]
+   - [**rclone**](https://rclone.org): Syncs folders with Google Drive, OneDrive and other clouds
 - Media and Editing
-   - **vlc**: Media player 
-   - **gnome-snapshot**: Simple application for webcam (replaces `cheese`, no longer available in Ubuntu repositories) [OPTIONAL]
-   - **guvcview**: Webcam viewer with resolution/FPS/format controls, useful to test USB cameras [OPTIONAL]
-   - **gimp**: Image editor [OPTIONAL]
-   - **kdenlive**: Video editor [OPTIONAL]
-- PDF Tools 
-   - **krop**: PDF cropping tool [OPTIONAL]
-   - **pdfarranger**: PDF file manipulation [OPTIONAL]
-- GNOME Extensions 
-   - **gnome-shell-extensions**: Collection of shell extensions for GNOME 
-   - **gnome-shell-extension-manager**: Manage GNOME Shell extensions 
-   - **gnome-tweaks**: Tweak tool for GNOME 
+   - [**vlc**](https://www.videolan.org/vlc/): Plays almost any video and audio file
+   - [**gnome-snapshot**](https://gitlab.gnome.org/GNOME/snapshot): Takes photos and videos with the webcam [OPTIONAL]
+   - [**cheese**](https://gitlab.gnome.org/GNOME/cheese): Like gnome-snapshot, for Ubuntu 22.04 and 24.04 [OPTIONAL]
+   - [**guvcview**](https://guvcview.sourceforge.net): Shows the webcam with resolution and frame rate controls, useful to test USB cameras [OPTIONAL]
+   - [**gimp**](https://www.gimp.org): Edits photos and images, similar to Photoshop [OPTIONAL]
+   - [**kdenlive**](https://kdenlive.org): Edits videos [OPTIONAL]
+- PDF Tools
+   - [**krop**](https://arminstraub.com/software/krop): Crops the margins of PDF pages [OPTIONAL]
+   - [**pdfarranger**](https://github.com/pdfarranger/pdfarranger): Merges, splits, rotates and reorders PDF pages [OPTIONAL]
+- GNOME Extensions
+   - [**gnome-shell-extensions**](https://gitlab.gnome.org/GNOME/gnome-shell-extensions): Official set of extensions for the GNOME desktop
+   - [**gnome-shell-extension-manager**](https://github.com/mjakeman/extension-manager): Finds, installs and configures extensions
+   - [**gnome-tweaks**](https://gitlab.gnome.org/GNOME/gnome-tweaks): More desktop options: fonts, themes, startup apps
 - Development Tools
-   - **tree**: Tool to see directory structure of a path
-   - **dconf-editor**: Viewer and editor of applications internal settings. [ADVANCED]
+   - [**tree**](https://gitlab.com/OldManProgrammer/unix-tree): Prints the content of a folder as a tree
+   - [**gh**](https://cli.github.com): Works with GitHub from the terminal: login, repositories, pull requests
+   - [**dconf-editor**](https://gitlab.gnome.org/GNOME/dconf-editor): Edits hidden settings, a wrong value can break the desktop [ADVANCED]
 - Extra
-   - **oneko**: Try it! [OPTIONAL]
+   - [**oneko**](http://www.daidouji.com/oneko/): A cat that chases your mouse pointer [OPTIONAL]
 
-At the bottom of this page you can find [additional recommended applications](#additional-recommended-apps), that you can download from official sites.
+</details>
 
+## GNOME desktop
 
-## Prerequisites
-Installed by default on Ubuntu system:
+Extensions with their settings, a dark look and, if you want, the [Sweet](https://github.com/EliverLara/Sweet) theme and the [candy-icons](https://github.com/EliverLara/candy-icons) icons (not ticked at first; Sweet can look wrong on a very recent GNOME). Log out and back in to see the result. Your previous settings are saved: you can undo from the menu.
 
-- `apt` package manager;
-- `zenity` for the graphical interface.
+<details>
+<summary><b>Show the 12 extensions</b></summary>
 
-In addition:
-
-- `git-all` to clone this repository.
-   ```bash
-   sudo apt-get install git-all
-   ```
-
-## Usage
-
-### Clone of repository
-Run in the terminal:
-   ```bash
-   git clone https://github.com/yursds/First_Setup_Apps.git
-   cd First_Setup_Apps
-   ```
-
----
-
-The following commands should be run from the main directory, which is named `First_Setup_Apps`.
-
-1. **Follow the Prompts**:
-	Choose whether to install all applications or select specific ones through the graphical interface.
-
-1. **Check the Summary**:
-   The script will provide a summary of installed and not installed applications after execution.
-
-### Installation
-
-Run in the terminal from the main folder `First_Setup_Apps`:
-   ```bash
-   ./install_apt.sh
-   ```
-
-### Uninstallation
-Run in the terminal from the main folder `First_Setup_Apps`:
-   ```bash
-   ./uninstall_apt.sh
-   ```
-
-## GNOME Desktop Setup
-
-`install_gnome.sh` reproduces my GNOME desktop on another computer: extensions, their settings and themes. It does not need `sudo`, unless a basic tool such as `dconf-cli` is missing.
-
-```bash
-./install_gnome.sh --dry-run   # check what is available, change nothing
-./install_gnome.sh             # install, then log out and back in
-./install_gnome.sh --restore   # put back the previous settings
-```
-
-Each extension is downloaded from [extensions.gnome.org](https://extensions.gnome.org) in the version that matches your GNOME; the ones that do not support it are skipped. The previous settings are saved in `~/.local/state/first-setup-gnome` before any change.
-
-| File | Content |
+| Extension | What it does |
 |---|---|
-| `gnome/extensions.txt` | Extensions to install |
-| `gnome/settings.ini` | Settings of the extensions and desktop theme |
-| `gnome/burn-my-windows.conf` | Window effects |
+| [Dash to Dock](https://extensions.gnome.org/extension/307/dash-to-dock/) | Dock at the bottom that hides when not used |
+| [Burn My Windows](https://extensions.gnome.org/extension/4679/burn-my-windows/) | Animated effects when windows open and close |
+| [Transparent Window Moving](https://extensions.gnome.org/extension/1446/transparent-window-moving/) | Windows become transparent while you move them |
+| [User Themes](https://extensions.gnome.org/extension/19/user-themes/) | Allows custom themes for the top bar and menus |
+| [Vitals](https://extensions.gnome.org/extension/1460/vitals/) | Temperatures in the top bar |
+| [Caffeine](https://extensions.gnome.org/extension/517/caffeine/) | Button that stops the screen from turning off |
+| [Clipboard History](https://extensions.gnome.org/extension/4839/clipboard-history/) | Keeps the last things you copied, passwords included |
+| [Color Picker](https://extensions.gnome.org/extension/3396/color-picker/) | Reads the color of any point of the screen |
+| [Applications Menu](https://extensions.gnome.org/extension/6/applications-menu/) | Menu with the applications by category |
+| [Auto Move Windows](https://extensions.gnome.org/extension/16/auto-move-windows/) | Opens the apps you choose on a fixed workspace |
+| [Launch New Instance](https://extensions.gnome.org/extension/600/launch-new-instance/) | A click on an icon always opens a new window |
+| [Native Window Placement](https://extensions.gnome.org/extension/18/native-window-placement/) | More natural window layout in the overview |
 
-Themes: [Sweet](https://github.com/EliverLara/Sweet) for the shell and [candy-icons](https://github.com/EliverLara/candy-icons) for the icons. Use `--no-themes` to skip them, for example if the top bar looks wrong on a very recent GNOME.
+</details>
 
-To update the repository after changing the settings on your computer:
+## Recommended apps
 
-```bash
-./save_gnome.sh
-git diff gnome/
-```
+Not in the menu, except `gh`: install them from their official websites.
 
-New extensions must be added by hand to `gnome/extensions.txt` and, to save their settings, as an empty `[section]` in `gnome/settings.ini`.
+- [**ferdium**](https://ferdium.org/): keeps all your chat and web apps in one window
+- [**code**](https://code.visualstudio.com/): Visual Studio Code
+- [**gh**](https://cli.github.com): GitHub from the terminal, sign in with `gh auth login`. Ubuntu 22.04 has an old version, here is [the latest one](https://github.com/cli/cli/blob/trunk/docs/install_linux.md)
+- [**herdr**](https://github.com/herdrdev/herdr#install): keeps coding agents such as Claude Code running and shows which ones need an answer
+- [**ArtCraft**](https://getartcraft.com/apps): open-source apps for documents, spreadsheets, presentations, PDF, images and video. Many are still at an early stage
 
-## Additional Recommended Apps and Steps
-For a faster first setup, the following packages are not included in the installation list.
+## Documentation
 
-- For LaTeX users, the recommended applications are the following:
-   - LaTeX Tools
-      - **klatexformula**: LaTeX formula editor [OPTIONAL];
-      - **texstudio**: LaTeX editor [OPTIONAL];
-      - **texlive-full**: Comprehensive TeX system [OPTIONAL];  
-      
-         **ATTENTION**  
-         When installing `texlive-full`, as reported in this [issue](https://bugs.launchpad.net/ubuntu/+source/context/+bug/2058409), the process may get stuck at:
+- [Commands](docs/commands.md): use First Setup from the terminal
+- [Change the lists](docs/customize.md): choose your own applications, extensions and settings
+- [LaTeX](docs/latex.md): what to install, and a known problem
+- [Docker with NVIDIA](docs/docker-nvidia.md): use the graphics card inside Docker
+- [Tests](docs/tests.md): try everything without touching your computer (Docker must already be installed)
 
-         ```bash
-         Pregenerating ConTeXt MarkIV format. This may take some time...
-         ```
-         to resolve this, simply press the Enter button multiple times.
+## License
 
-- From official sites, it is recommended to install the following *must-have* applications:
-
-   - [**code**](https://code.visualstudio.com/): Visual Studio Code;
-   - [**inkscape**](https://inkscape.org/): Vector graphics editor [OPTIONAL];
-   - [**ferdium**](https://ferdium.org/): Organizer of favorite client apps;
-   - [**WPS office**](https://it.wps.com/): suite office (compatible with MS office).
-
-- For more robust authentication with GitHub, it is recommended using [**GitHub CLI**](https://github.com/cli/cli/blob/trunk/docs/install_linux.md). Follow the official instruction to complete the authentication. 
-
-- For docker installation it is useful to follow the preliminaries instructions on the repository [**docker_ros_nvidia**](https://github.com/yursds/docker_ros_nvidia). [OLD VERSION]
-
-## Additional Recommended Repositories
-
-- [**nautilus-open-any-terminal**](https://github.com/Stunkymonkey/nautilus-open-any-terminal)
-- [**https://github.com/harry-cpp/code-nautilus**](https://github.com/harry-cpp/code-nautilus)
+[MIT](LICENSE). Extensions, themes and applications keep their own licenses.

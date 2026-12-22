@@ -4,9 +4,20 @@
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=gnome/common.sh disable=SC1091
-source "$ROOT/gnome/common.sh"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=../lib/common.sh disable=SC1091
+source "$ROOT/lib/common.sh"
+
+case "${1:-}" in
+    '') ;;
+    --help | -h)
+        echo "Usage: ./first-setup save"
+        echo
+        echo "  Copy the GNOME settings of this computer into gnome/, then check them with git diff"
+        exit 0
+        ;;
+    *) fail "Unknown option: $1" ;;
+esac
 
 # Keys that are personal, temporary or tied to one computer
 EXCLUDE='^(colors-history|user-enabled|last-extension-version|preferred-monitor|preferred-monitor-by-connector)='

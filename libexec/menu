@@ -1,0 +1,40 @@
+#!/bin/bash
+# Main menu with windows
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=../lib/common.sh disable=SC1091
+source "$ROOT/lib/common.sh"
+
+[[ $EUID -ne 0 ]] || fail "Run this script as your user, not with sudo."
+
+if ! command -v zenity > /dev/null; then
+    install_tools zenity || exit 1
+fi
+has_gui || fail "No graphical session found. See ./first-setup --help"
+
+while true; do
+    rows=$'apps\tInstall applications'
+    if command -v gnome-shell > /dev/null; then
+        rows+=$'\ngnome\tSet up the GNOME desktop'
+        if compgen -G "$BACKUP_DIR/*.tsv" > /dev/null; then
+            rows+=$'\nundo\tUndo the GNOME settings'
+        fi
+    fi
+    rows+=$'\nremove\tRemove applications'
+
+    choice="$(ui_menu "First Setup" <<< "$rows")" || exit 0
+
+    # A cancelled or failed step goes back to this menu
+    case "$choice" in
+        apps) "$ROOT/libexec/apps" || true ;;
+        gnome) "$ROOT/libexec/gnome" || true ;;
+        undo)
+            if ui_confirm "Undo the GNOME settings" "Put back the settings saved before the last setup."$'\n\n'"Extensions and themes stay installed." "Undo"; then
+                "$ROOT/libexec/gnome" --restore || true
+                ui_message "Settings restored" "Log out and back in to finish."
+            fi ;;
+        remove) "$ROOT/libexec/remove" || true ;;
+    esac
+done

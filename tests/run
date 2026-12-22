@@ -1,0 +1,44 @@
+#!/bin/bash
+# Test the whole program in throwaway Docker containers, without touching this computer.
+# Usage: tests/run [ubuntu version...]     for example: tests/run 26.04
+# Pictures of every window and logs are saved in tests/output/<version>
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+declare -A gnome=([22.04]=42 [24.04]=46 [26.04]=50)
+versions=("$@")
+[[ $# -gt 0 ]] || versions=(22.04 24.04 26.04)
+
+test_version() {
+    local version="$1" out="$ROOT/tests/output/$1"
+    mkdir -p "$out"
+    rm -f "$out"/*.png "$out"/*.txt "$out"/*.log
+    docker build -q --build-arg "V=$version" --build-arg "USER_ID=$(id -u)" \
+        -t "first-setup-test:$version" "$ROOT/tests" > "$out/build.log" 2>&1 || return 1
+    timeout 180 docker run --rm -e "GNOME=${gnome[$version]}" \
+        -v "$ROOT:/repo:ro" -v "$out:/output" "first-setup-test:$version" \
+        dbus-run-session -- bash /repo/tests/scenario.sh > "$out/result.log" 2>&1
+}
+
+for version in "${versions[@]}"; do
+    [[ -n ${gnome[$version]:-} ]] || { echo "Unknown version: $version (use ${!gnome[*]})" >&2; exit 1; }
+done
+
+docker info > /dev/null 2>&1 || {
+    echo "The tests need Docker, installed, running and usable without sudo. See docs/docker-nvidia.md, steps 1 and 2." >&2
+    exit 1
+}
+
+echo "Testing Ubuntu ${versions[*]}. The first time can take several minutes."
+pids=()
+for version in "${versions[@]}"; do test_version "$version" & pids+=($!); done
+
+status=0
+for i in "${!pids[@]}"; do
+    version="${versions[$i]}"
+    if wait "${pids[$i]}"; then echo "Ubuntu $version: passed"; else echo "Ubuntu $version: FAILED"; status=1; fi
+    grep -hE '^(ok|FAIL)' "$ROOT/tests/output/$version/result.log" 2> /dev/null | sed 's/^/   /' || true
+done
+echo "Pictures and logs: $ROOT/tests/output"
+exit "$status"

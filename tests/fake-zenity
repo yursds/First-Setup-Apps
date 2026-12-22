@@ -1,0 +1,26 @@
+#!/bin/bash
+# Stands in for zenity in the tests: opens the real window, takes a picture of it,
+# closes it and gives the next scripted answer (YES, NO or the selected items).
+
+[[ " $* " != *" --progress "* ]] || exec /usr/bin/zenity "$@"
+
+number=$(($(cat "$OUT/answer-number.txt") + 1))
+echo "$number" > "$OUT/answer-number.txt"
+
+# Save what the window shows: its arguments, one for each line, and its text
+content="$OUT/$STEP-$number.txt"
+printf '%s\n' "$@" > "$content"
+input=/dev/null
+if [[ " $* " == *" --text-info "* ]]; then
+    input="$(mktemp)"
+    tee "$input" >> "$content"
+fi
+/usr/bin/zenity "$@" < "$input" > /dev/null 2>> "$OUT/zenity.log" &
+window=$!
+sleep 1.2
+import -window root "$OUT/$STEP-$number.png"
+kill "$window" 2> /dev/null || echo "$STEP-$number" >> "$OUT/broken-windows.txt"
+
+answer="$(sed -n "${number}p" "$OUT/answers.txt")"
+[[ -n $answer && $answer != NO ]] || exit 1
+[[ $answer == YES ]] || tr ' ' '\n' <<< "$answer"
