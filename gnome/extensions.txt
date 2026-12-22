@@ -1,0 +1,16 @@
+# From extensions.gnome.org (format -> uuid: description)
+    dash-to-dock@micxgx.gmail.com: Bottom dock with autohide
+    Vitals@CoreCoding.com: Temperatures and system load in the top bar
+    caffeine@patapon.info: Keep the screen awake
+    clipboard-history@alexsaveau.dev: Clipboard manager
+    color-picker@tuberry: Pick a color from the screen
+    burn-my-windows@schneegans.github.com: Window open and close effects
+    transparent-window-moving@noobsai.github.com: Transparent windows while moving
+    sound-output-device-chooser@kgshank.net: Audio device menu (GNOME 42 or older, built in since 43)
+
+# Official GNOME extensions
+    user-theme@gnome-shell-extensions.gcampax.github.com: Load shell themes from ~/.themes
+    apps-menu@gnome-shell-extensions.gcampax.github.com: Applications menu
+    auto-move-windows@gnome-shell-extensions.gcampax.github.com: Open apps on a chosen workspace
+    launch-new-instance@gnome-shell-extensions.gcampax.github.com: Always open a new window
+    native-window-placement@gnome-shell-extensions.gcampax.github.com: Natural layout in the overview
