@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170" role="img" aria-label="First Setup: your Ubuntu, ready in a few clicks">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#e95420"/><stop offset=".5" stop-color="#d6409f"/><stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+    <clipPath id="typed"><rect x="22" y="105" width="394" height="40"><animate attributeName="width" values="0;0;394" keyTimes="0;.25;1" dur="2.4s"/></rect></clipPath>
+  </defs>
+  <rect x="1" y="1" width="758" height="168" rx="16" fill="#241f31" stroke="#4a4358" stroke-width="2"/>
+  <circle cx="26" cy="24" r="6" fill="#ed6a5e"/><circle cx="46" cy="24" r="6" fill="#f5bf4f"/><circle cx="66" cy="24" r="6" fill="#61c554"/>
+  <text x="380" y="88" text-anchor="middle" font-family="Ubuntu, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="url(#g)">First Setup</text>
+  <g font-family="'Ubuntu Mono', Consolas, Menlo, monospace" font-size="20" transform="translate(174 0)">
+    <text x="0" y="132" fill="#61c554">$</text>
+    <text x="22" y="132" fill="#f6f5f4" clip-path="url(#typed)" textLength="388" lengthAdjust="spacingAndGlyphs">your Ubuntu, ready in a few clicks</text>
+    <rect x="416" y="115" width="11" height="22" fill="#e95420">
+      <animate attributeName="x" values="22;22;416" keyTimes="0;.25;1" dur="2.4s"/>
+      <animate attributeName="opacity" values="1;1;0;0" dur="1s" begin="2.4s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+</svg>
